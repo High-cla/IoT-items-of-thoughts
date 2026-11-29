@@ -1,5 +1,24 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { join, delimiter } from "node:path";
+import { join, delimiter, dirname } from "node:path";
+/** [dsh-launcher-kit] npm 全局 node_modules 根：从 node 自身位置推导，省掉一个 npm 子进程。 */
+let seamsGlobalRootMemo = null;
+function seamsGlobalRoot() {
+  if (seamsGlobalRootMemo !== null) return seamsGlobalRootMemo;
+  const candidates = [];
+  const exe = process.execPath || "";
+  if (exe) {
+    const dir = dirname(exe);
+    candidates.push(join(dir, "node_modules"));
+    candidates.push(join(dir, "..", "lib", "node_modules"));
+    candidates.push(join(dir, "..", "..", "lib", "node_modules"));
+  }
+  if (process.env.APPDATA) candidates.push(join(process.env.APPDATA, "npm", "node_modules"));
+  for (const dir of candidates) {
+    try { if (existsSync(join(dir, "@deepseek-ai"))) return (seamsGlobalRootMemo = dir); } catch { /* 下一个 */ }
+  }
+  try { return (seamsGlobalRootMemo = execSync("npm root -g", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim()); }
+  catch { return (seamsGlobalRootMemo = ""); }
+}
 import { pathToFileURL } from "node:url";
 import { execSync } from "node:child_process";
 
@@ -42,7 +61,17 @@ export function versionedRoots(home, fs = { readdirSync, statSync }) {
  * 候选根按可信度排序：正在跑的入口必须排第一，否则可能拿到另一个 dsh 版本的
  * @deepseek-ai/*，导致 Service/instanceof 分裂。
  */
-export function defaultNodeModulesRoots({ entry = process.argv[1], home = process.env.DSH_HOME, fs } = {}) {
+const seamsRootsMemo = new Map();
+/** [dsh-launcher-kit] 加一层 memo：原实现每次调用都重算，而 candidates()/scopeAnchors() 会反复调它。 */
+export function defaultNodeModulesRoots(options = {}) {
+  const { entry = process.argv[1], home = process.env.DSH_HOME, fs } = options;
+  const key = String(entry) + "|" + String(home) + "|" + (fs ? "fs" : "");
+  if (!fs && seamsRootsMemo.has(key)) return seamsRootsMemo.get(key).slice();
+  const roots = seamsRootsCompute({ entry, home, fs });
+  if (!fs) seamsRootsMemo.set(key, roots.slice());
+  return roots;
+}
+function seamsRootsCompute({ entry, home, fs }) {
   const roots = [];
   const push = (p) => { if (p && !roots.includes(p)) roots.push(p); };
 
@@ -59,10 +88,8 @@ export function defaultNodeModulesRoots({ entry = process.argv[1], home = proces
   if (home) push(join(home, "..", "node_modules"));
 
   // 5) npm 全局根
-  try {
-    const g = execSync("npm root -g", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
-    push(g);
-  } catch { /* 无 npm 跳过 */ }
+  const g = seamsGlobalRoot();
+  if (g) push(g);
 
   // 6) 传统 Linux 路径
   push("/usr/lib/node_modules");
