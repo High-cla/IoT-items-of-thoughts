@@ -1,7 +1,7 @@
 # dsh-plugin-iot-thinking
 
-IoT (Items of Thoughts) for **DeepSeek Harness 0.2.x**，以 **external bundle** 形式安装
-（设置 → 添加插件填绝对路径，或 `dsh plugin add`）。
+IoT (Items of Thoughts) for **DeepSeek Harness Web**，以 **external bundle** 形式安装
+（侧边栏 → 插件 → 添加插件，或 `dsh plugin add`）。官方配置页使用 `plugins.row.config` slot，要求 `@deepseek-ai/dsh-client-ui-plugin-manager >=0.3.0-rc.2`；运行时仍要求 `@deepseek-ai/dsh-llm >=0.2.0-rc.2` 与 Node.js >=20。
 
 **IoT 的本质不是"压缩"，是"在 thinking 块结束那一刻改写它"。** 压缩只是决策型任务
 需要的那种改写。所以改写方式是可选的**档位**，并且可以**按会话 / 按 agent preset** 指定：
@@ -9,7 +9,7 @@ IoT (Items of Thoughts) for **DeepSeek Harness 0.2.x**，以 **external bundle**
 | 档位 | 目标 | 判定"能不能替换" |
 |---|---|---|
 | `iot-compact` / `iot-balanced` / `iot-full` | 压成带标签的思维节点（3 / 5 / 8 标签） | **必须比原文短** |
-| `custom` | 用户自己写的文本（预设目录里的 `.md`，或设置卡里贴进来的一段） | 默认"不是原样即可"；压缩型预设可配"必须更短" |
+| `custom` | 用户自己写的文本（预设目录里的 `.md`，或官方插件配置页里贴进来的一段） | 默认"不是原样即可"；压缩型预设可配"必须更短" |
 | `off` | 保留原生 thinking，一个字节都不改 | 永不替换 |
 
 **除这三档 + `custom` 外不内置别的档位。** 没有真机数据支撑的改写方式（长程研究、
@@ -69,23 +69,26 @@ dsh 把 `llm/stream` 暴露成 **waterfall**，包住每一次模型调用；适
 
 ## 三个入口（写的是同一张表）
 
+配置页现在由 DSH 官方 Plugins 页面承载：进入「已安装插件」中的 `dsh-plugin-iot-thinking`，在 `iot-thinking` 行选择「配置」。页面仍调用本插件现有的 Host API，配置继续保存在 `$DSH_HOME/plugin-data/iot-thinking/config.json`；这次只迁移入口，不改变配置文件格式，也不会清空已有配置。
+
+
 | 入口 | 作用 |
 |---|---|
 | 对话顶部下拉 | 这个会话用哪一档（写 `sessions[sessionId]`）。**默认不显示**，要在卡片里打开「会话级档位」；打开后新会话也有：先记住选择，等会话出现（发第一条消息）时自动落盘 |
 | 会话内 `/iot <档位>` | 同上；`/iot custom:<文件名>` 指定自定义预设；`/iot auto` 清除覆盖。**始终可用**，不受上面那个开关影响 |
-| 设置卡（设置 → 插件 → IoT 思考改写） | 全局默认、逐档限制、按 agent preset 映射、"第 4 项"预设的目录与内容 |
+| 官方插件配置页（设置 → 插件 → IoT 思考改写） | 全局默认、逐档限制、按 agent preset 映射、"第 4 项"预设的目录与内容 |
 
 优先级：**会话自己的选择 > agent preset 行 > 全局默认**。
 
 > 为什么默认关：per-session 覆盖是少数场景的需求，而那行控件贴在每个会话标题旁，
 > 很容易让人以为"档位归它管"。默认只留全局默认 + preset 映射这两层；需要时会话里
-> 用 `/iot` 也能切，想要常驻下拉再去卡片里打开。
+> 用 `/iot` 也能切；全局默认、限制和自定义预设在插件行的「配置」页管理。想要常驻下拉，可在配置页里打开会话级档位。
 
 ## 第 4 项：自定义预设
 
 预设就是**一份文本**：告诉改写器"把 thinking 改成什么样"。插件**开局是空的**。
 
-- **来源**：`presetDir` 里的 `.md` / `.txt`，或设置卡里贴进来的一段。
+- **来源**：`presetDir` 里的 `.md` / `.txt`，或官方插件配置页里贴进来的一段。
   **目录必须自己填，没有默认路径**；留空时文件类预设不可用，贴入的文本仍可用；
 - **值域**：`custom`（贴入的那段）/ `custom:<文件名>`（目录里的文件，**名字带后缀**，
   例如 `custom:my-style.md`、`custom:notes.txt`）；
@@ -103,7 +106,7 @@ dsh 把 `llm/stream` 暴露成 **waterfall**，包住每一次模型调用；适
 
 ## 设置项与限制
 
-设置卡里每一项都是"改完再保存"：控件只改内存，点**保存**才写进 `config.json`，
+官方插件配置页里每一项都是"改完再保存"：控件只改内存，点**保存**才写进 `config.json`，
 未保存时按钮变成「保存 *」。落盘后**下一个模型请求**生效，不用重启。
 
 - **启用 / 关闭** — 全局总闸（单会话静音请用 `/iot off`）；
@@ -199,7 +202,7 @@ $DSH_HOME/plugin-data/iot-thinking/originals/<sessionId>/<time>-block<index>.txt
 `thinking-rewritten` 求和（后者含被拒的块）。
 
 **失败本来静默**：按设计失败就保留原文，界面上只表现为"没效果"。所以 `thinking-failed`
-带宿主的 `code`（如 `UNSUPPORTED_REASONING_EFFORT`），设置卡在最近一次判定是失败时
+带宿主的 `code`（如 `UNSUPPORTED_REASONING_EFFORT`），官方插件配置页在最近一次判定是失败时
 直接显示原因。
 
 **一键测试**（`POST /iot-thinking/api/test`）用选中档位真跑一次（不归档、不改配置），
@@ -224,7 +227,7 @@ $DSH_HOME/plugin-data/iot-thinking/originals/<sessionId>/<time>-block<index>.txt
 | `lib/config-store.mjs` | 活配置（行默认值 + 用户文件）+ 一次性迁移 |
 | `lib/config-api.mjs` | HTTP 路由：`config` / `status` / `models` / `test` / `session` / `presets` / `strategy` / `preset-dir` |
 | `lib/ledger.mjs` | 事件账本 + 原文归档 |
-| `lib/client.js` | 设置卡 + 对话顶部档位下拉 |
+| `lib/client.js` | 官方插件配置页 + 对话顶部档位下拉 |
 | `show.mjs` | 不启动 dsh 的文本视图 |
 | `selftest.mjs` | 纯逻辑自测（不启动 dsh、不连模型） |
 | `smoke.mjs` | 接线自测：真 `index.mjs` + 真 dsh-llm seam，假 ctx 与模型调用 |
@@ -248,7 +251,7 @@ effort 归一化与 auto/降级/缓存、替换规则、账本脱敏、HTTP 路�
 # 本机目录（推荐，开发期）：生成 link: 依赖，改代码下次请求生效，零网络
 dsh plugin --profile web add "<clone 下来的仓库路径>\dsh-plugin-iot-thinking"
 
-# 或走 UI：设置 → 插件 → 添加插件，填「声明了 dsh.bundle 的那一层」的绝对路径
+# 或走 UI：侧边栏 → 插件 → 添加插件，填「声明了 dsh.bundle 的那一层」的绝对路径
 #   不要填 GitHub 的 /tree/main/... 子目录页地址，那是 invalid-spec
 ```
 
@@ -276,7 +279,7 @@ $env:IOT_DSH_SEAM_ANCHORS = "<DSH_HOME>/dsh-<ver>/node_modules"
 6. **自定义预设的好坏取决于你写的文本**：只有四道最小闸，没有禁词/口头禅/塌缩判定；
    写得不严，它就会按你说的写，而不会替你发现问题。
 7. **HTTP 路由自带门禁**：要求自定义头 `x-iot-thinking: 1`、只收同源文档、默认只接受
-   loopback 对端。把 web 绑到 `0.0.0.0` 时设置卡默认会被 403 拒绝；要恢复就设
+   loopback 对端。把 web 绑到 `0.0.0.0` 时官方插件配置页默认会被 403 拒绝；要恢复就设
    `IOT_THINKING_ALLOW_REMOTE=1`，并把"谁能访问这个端口"当成安全边界来管理。
 8. **Electron 打包版（`app.asar`）不支持**：host 半个要从盘上找宿主的 `@deepseek-ai/dsh-llm`
    （见 `lib/seams.mjs`），打包版把它放在归档里，外部进程看不见。现象是能聊天、能出答案，
