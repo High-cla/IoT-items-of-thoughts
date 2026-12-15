@@ -85,13 +85,13 @@ python -m pytest -q -m "not slow"
 （`minChars` / `maxChars` / `maxTokens` / `maxNodes` / `maxNeutral`）、**按 agent preset 映射**
 （"当 preset 是 X → 就用 Y"）、第 4 项自定义预设的目录与内容、可选 provider/model、
 **改写器推理档位**（`reasoningEffort`，默认 `auto`）。
-入口位于 **插件 → 已安装插件 → dsh-plugin-iot-thinking → iot-thinking → 配置**；本次迁移只移动配置入口，原有配置仍写到 `$DSH_HOME/plugin-data/iot-thinking/config.json`，每次请求按 mtime 读，
-**改完下一个模型请求就生效，不用重启**。卡片是"改完再保存"的，未保存时有明确标记。
+配置仍写到 `$DSH_HOME/plugin-data/iot-thinking/config.json`，每次请求按 mtime 读，
+**改完下一个模型请求就生效，不用重启**。配置页是"改完再保存"的，未保存时有明确标记。
 
 `auto` 档位的意思是：先发 `off`（改写器不花预算在自己的 thinking 上），宿主拒绝该档位时
 改用该路由公开的 `minimal`/`low`，没有就不发这个字段、由适配器取默认值。旧实现把 `off`
 写死，于是不接受该档位的路由（pi-ai 一类）**改写一次都没成功过**，而失败按设计静默保留
-原文 —— 界面上只表现为"没效果"。运行中可点卡片上的**一键测试**：它用选中的档位真跑
+原文 —— 界面上只表现为"没效果"。运行中可点配置页上的**一键测试**：它用选中的档位真跑
 一次，并按与真实链路相同的替换规则判定；关着插件、输入太短、草稿已判为循环重复时
 它会直接说"真实链路会跳过"，不报绿。
 
