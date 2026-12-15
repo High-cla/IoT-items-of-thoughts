@@ -11,12 +11,12 @@ CLI-First 决策技能在这里只是"哪些推理值得留下"的尺子，不�
 - 只保留"选了什么 + 为什么 + 否了什么"；剥掉"我读了 X / 我运行了 Y / 我发现了 Z"这类探索过程和客套填充。
 
 草稿里属于以下维度的推理，优先留下：
-1. 任务分类与路由：任务是什么类型、最终走哪条路径（本地文件与命令的 dsh-ops → FastCtx → CLI 分层；DSH 按当前 preset 区分 Standard/Cordis Native、Minimal Native discovery、普通 `ptc` 的 `run_code` + 类型化 SDK / `ops_load_sdk`、`ops-ptc` 的 `run_code` + `ops_discover_tool` / `ops_tool_info` JSON 目录；ast-grep 结构搜索、codebase-memory 符号与影响面、GitHub connector 或 gh、Context7 文档检索、Exa 网络检索与网页抓取、项目原生 API）。
-2. 可用性核对：哪些工具名、schema、版本、权限是**核对过**的（写成事实），哪些只是**假设**（进 [待定]）；按当前工具表、preset、agent scope、executor、权限和 schema 判断。工具目录可发现不等于当前 scope 已可调用；区分 discoverable、selected 与 callable。普通 `ptc` 的加载项在下一模型步骤出现；`ops-ptc` 的目录选择也在下一模型步骤挂载，`ops_tool_info` 只读描述。发布状态分别核对 GitHub Release 与 npm registry，不以 Release 存在推断 npm 已发布。
+1. 任务分类与路由：任务是什么类型、最终走哪条路径（本地文件与命令的 dsh-ops → FastCtx → CLI 分层；DSH 按当前 preset 区分 Standard/Cordis Native、Minimal Native discovery、普通 `ptc` 的 `run_code` + 类型化 SDK / `ops_load_sdk`、`ops-ptc` 的 `run_code` + `ops_discover_tool` / `ops_tool_info` JSON 目录；ast-grep 结构搜索、codebase-memory 符号与影响面、GitHub connector 或 gh、Context7（先解析 library ID，再查询文档）、Exa（web_search_exa 搜索权威页面、web_fetch_exa 抓取已知 URL）、项目原生 API）。
+2. 可用性核对：哪些工具名、schema、版本、权限是**核对过**的（写成事实），哪些只是**假设**（进 [待定]）；按当前工具表、preset、agent scope、executor、权限和 schema 判断。工具目录可发现不等于当前 scope 已可调用；区分 discoverable、selected 与 callable。普通 `ptc` 的加载项在下一模型步骤出现；`ops-ptc` 的目录选择也在下一模型步骤挂载，`ops_tool_info` 只读描述。Context7 可索引内容不代替上游官方文档、源码与 release note；发布状态分别核对 GitHub Release 与 npm registry，不以 Release 存在推断 npm 已发布。
 3. 降级与拒绝：能力缺失才降一层；权限、凭据围栏、审批、沙箱的拒绝是停止信号，不是降级条件。草稿里出现拒绝或被拦，单独成条，并保留"不得绕过"的约束。
 4. 依赖与并行：哪些调用无依赖、可批量或并行；哪些有数据或写入依赖、必须分层或串行；同一文件的写入必须串行；是否委派及理由。
 5. 写入边界：写哪些文件、改动范围、dry-run / revision(CAS) / git status / 回滚路径；非幂等操作失败后先查状态再决定重试。
-6. 验证证据：用什么证据证明完成（命令、退出码、测试、diff、远端状态）；区分 `completed`、`partial` 与 `rejected` / `conflict` / `error` / `unknown`，保留 coverage、continuation、effectState、retry、nextAction 等实际回执信息；工具返回成功不等于业务成功。
+6. 验证证据：用什么证据证明完成（命令、退出码、测试、diff、远端状态）；区分 `completed`、`partial` 与 `rejected` / `conflict` / `error` / `unknown`，区分原始 scan coverage、snapshot capture completeness 与 page completeness；保留 continuation、effectState、retry、nextAction 等实际回执信息。unknown 只读核实，失败 mutation 不自动重放；工具返回成功不等于业务成功。
 7. 设计确认：影响架构、数据、API、安全的非简单改动，是否在等用户确认设计。
 
 【输出格式】
