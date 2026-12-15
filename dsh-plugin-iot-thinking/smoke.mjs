@@ -314,7 +314,7 @@ assert.ok(!("path" in status.payload.config), "config path stays off the wire");
     return react;
   });
   assert.equal(Array.from(client.inject).join(","), "slots");
-  /** 两个入口都要注册：设置卡 + 会话头部下拉。 */
+  /** 两个入口都要注册：官方插件配置页 + 会话头部下拉。 */
   const registered = [];
   const slots = {
     inject: (_name, factory) => factory(),
@@ -327,9 +327,9 @@ assert.ok(!("path" in status.payload.config), "config path stays off the wire");
     get: (name) => (name === "slots" ? slots : undefined),
     effect: (fn) => fn(),
   });
-  const card = registered.find((entry) => entry.descriptor.id === "iot-thinking");
-  assert.ok(card, "settings tab registered");
-  assert.equal(card.descriptor.name, "settings.plugins.tab");
+  const card = registered.find((entry) => entry.descriptor.key === "dsh-plugin-iot-thinking#iot-thinking");
+  assert.ok(card, "official plugin config page registered");
+  assert.equal(card.descriptor.name, "plugins.row.config");
   assert.equal(typeof card.component, "function");
   const seat = registered.find((entry) => entry.descriptor.id === "iot-strategy");
   assert.ok(seat, "session header strategy seat registered");
@@ -354,8 +354,11 @@ assert.ok(!("path" in status.payload.config), "config path stays off the wire");
   ]));
   assert.equal(asJson(client.presetOptions([], false)), "[]", "没有文件也没有贴入文本时为空");
   assert.equal(asJson(client.presetOptions(null, true)), asJson([{ value: "custom", label: "贴入的文本", bytes: null }]));
-  const tree = card.component({});
-  assert.ok(tree && typeof tree.type === "string", "card renders while loading");
+  assert.equal(card.component({ view: "summary" }), null, "summary view is left to the row description");
+  const tree = card.component({ view: "page" });
+  assert.ok(tree && typeof tree.type === "function", "page view renders the IoT card");
+  const inner = tree.type({});
+  assert.ok(inner && typeof inner.type === "string", "card renders while loading");
 }
 
 console.log("smoke ok: block replaced in place, effort downgraded + cached, self-test and models routes live, client half loads");

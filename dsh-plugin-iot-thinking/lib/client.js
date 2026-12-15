@@ -1,4 +1,4 @@
-// 设置卡 + 会话头部的档位下拉。
+// 官方 Plugins 行配置页 + 会话头部的档位下拉。
 //
 // dsh loads a loose plugin's client bundle through window.__ModuleLoader__ and
 // serves the file named by package.json exports["./client"]. Plain JS + require,
@@ -1223,15 +1223,14 @@ window.__ModuleLoader__.load({
     function apply(ctx) {
       const slots = ctx.get("slots");
       if (slots === undefined) return;
-      ctx.effect(() => slots.inject("settings.plugins.tab", () => slots.register({
-        name: "settings.plugins.tab",
-        id: "iot-thinking",
-        order: 90,
-        label: () => "IoT 思考改写",
-        inject: () => ({}),
-      }, IotThinkingCard)), "iot-thinking: settings tab");
+      // 第三方 bundle 的设置由官方 Plugins 页面承载：插件行出现「配置」入口。
+      // key = bundle 包名 + Cordis patch 中的 row id。
+      ctx.effect(() => slots.inject("plugins.row.config", () => slots.register({
+        name: "plugins.row.config",
+        key: "dsh-plugin-iot-thinking#iot-thinking",
+      }, ({ view }) => view === "page" ? h(IotThinkingCard) : null)), "iot-thinking: official plugin config page");
 
-      // 顶栏下拉与设置卡是同一条链的两端：卡管默认，下拉管这一个会话。
+      // 顶栏下拉与官方配置页是同一条链的两端：配置页管默认，下拉管这一个会话。
       // 槽位不在时（非 web 组合）静默跳过。
       ctx.effect(() => {
         try {
