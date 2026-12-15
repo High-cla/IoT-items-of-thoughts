@@ -74,9 +74,9 @@ dsh 把 `llm/stream` 暴露成 **waterfall**，包住每一次模型调用；适
 
 | 入口 | 作用 |
 |---|---|
-| 对话顶部下拉 | 这个会话用哪一档（写 `sessions[sessionId]`）。**默认不显示**，要在卡片里打开「会话级档位」；打开后新会话也有：先记住选择，等会话出现（发第一条消息）时自动落盘 |
+| 对话顶部下拉 | 这个会话用哪一档（写 `sessions[sessionId]`）。**默认不显示**，要在配置页里打开「会话级档位」；打开后新会话也有：先记住选择，等会话出现（发第一条消息）时自动落盘 |
 | 会话内 `/iot <档位>` | 同上；`/iot custom:<文件名>` 指定自定义预设；`/iot auto` 清除覆盖。**始终可用**，不受上面那个开关影响 |
-| 官方插件配置页（设置 → 插件 → IoT 思考改写） | 全局默认、逐档限制、按 agent preset 映射、"第 4 项"预设的目录与内容 |
+| 官方插件配置页（插件 → 已安装插件 → `dsh-plugin-iot-thinking` → `iot-thinking` → 配置） | 全局默认、逐档限制、按 agent preset 映射、"第 4 项"预设的目录与内容 |
 
 优先级：**会话自己的选择 > agent preset 行 > 全局默认**。
 
@@ -156,9 +156,9 @@ $DSH_HOME/plugin-data/iot-thinking/config.json
 
 | 想知道 | 去哪看 |
 |---|---|
-| 这一档真正发给模型的提示词 | 卡片里那一行的**看原文**（`GET /iot-thinking/api/strategy?id=…`），或 `node show.mjs iot-full` |
-| 这个 agent preset 由哪些插件行组成 | 卡片里那一行的**看组成**（`GET /iot-thinking/api/presets?detail=<id>`） |
-| 宿主上有哪些 agent preset | 卡片里的 preset 下拉（`agentPresets.list()` + 默认标记 + `broken` 诊断） |
+| 这一档真正发给模型的提示词 | 配置页里那一行的**看原文**（`GET /iot-thinking/api/strategy?id=…`），或 `node show.mjs iot-full` |
+| 这个 agent preset 由哪些插件行组成 | 配置页里那一行的**看组成**（`GET /iot-thinking/api/presets?detail=<id>`） |
+| 宿主上有哪些 agent preset | 配置页里的 preset 下拉（`agentPresets.list()` + 默认标记 + `broken` 诊断） |
 | 哪些映射指向了已不存在的 preset | 同一张表下方的 `orphaned` 提示 |
 
 不启动 dsh 也能看文本：
