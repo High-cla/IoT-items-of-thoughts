@@ -81,12 +81,14 @@ $env:PYTHONPATH = "$PWD\src"
 python -m pytest -q -m "not slow"
 ```
 
-开关与参数在 **插件 → 已安装插件 → dsh-plugin-iot-thinking → iot-thinking → 配置**：启用/关闭、**默认档位**、**逐档限制**
+开关与参数在 **插件 → 已安装插件 → 点击 `dsh-plugin-iot-thinking` 卡片 → 点击组件行 `dsh-plugin-iot-thinking`（行标题本身是按钮，右侧有 ›；没有单独写着“配置”的文字按钮）**：启用/关闭、**默认档位**、**逐档限制**
 （`minChars` / `maxChars` / `maxTokens` / `maxNodes` / `maxNeutral`）、**按 agent preset 映射**
 （"当 preset 是 X → 就用 Y"）、第 4 项自定义预设的目录与内容、可选 provider/model、
 **改写器推理档位**（`reasoningEffort`，默认 `auto`）。
 配置仍写到 `$DSH_HOME/plugin-data/iot-thinking/config.json`，每次请求按 mtime 读，
 **改完下一个模型请求就生效，不用重启**。配置页是"改完再保存"的，未保存时有明确标记。
+
+> 找不到入口时：配置页已从「设置」迁到官方 Plugins 页。先彻底重启 DSH Web 并强制刷新浏览器（Ctrl+Shift+R）；然后按上面的路径进入。组件行显示为包名加右侧箭头（无障碍标签为“配置 dsh-plugin-iot-thinking”），点击它才会打开「IoT 思考改写」表单。插件需包含 `plugins.row.config` 迁移，并且 `@deepseek-ai/dsh-client-ui-plugin-manager >=0.3.0-rc.2`。
 
 `auto` 档位的意思是：先发 `off`（改写器不花预算在自己的 thinking 上），宿主拒绝该档位时
 改用该路由公开的 `minimal`/`low`，没有就不发这个字段、由适配器取默认值。旧实现把 `off`

@@ -69,7 +69,9 @@ dsh 把 `llm/stream` 暴露成 **waterfall**，包住每一次模型调用；适
 
 ## 三个入口（写的是同一张表）
 
-配置页现在由 DSH 官方 Plugins 页面承载：进入「已安装插件」中的 `dsh-plugin-iot-thinking`，在 `iot-thinking` 行选择「配置」。页面仍调用本插件现有的 Host API，配置继续保存在 `$DSH_HOME/plugin-data/iot-thinking/config.json`；这次只迁移入口，不改变配置文件格式，也不会清空已有配置。
+配置页现在由 DSH 官方 Plugins 页面承载：在「插件 → 已安装插件」点击 `dsh-plugin-iot-thinking` 卡片，然后在组件区点击 `iot-thinking` 行——该行的标题按钮在界面上显示为包名加右侧箭头 ›（无障碍标签是“配置 dsh-plugin-iot-thinking”），没有单独写着「配置」的文字按钮；点击后打开「IoT 思考改写」配置页。页面仍调用本插件现有的 Host API，配置继续保存在 `$DSH_HOME/plugin-data/iot-thinking/config.json`；这次只迁移入口，不改变配置文件格式，也不会清空已有配置。
+
+> 看不到入口？配置页不再位于「设置」。请确认 DSH Web 已彻底重启、浏览器已强制刷新（Ctrl+Shift+R），并且插件包包含 `plugins.row.config` 迁移（`@deepseek-ai/dsh-client-ui-plugin-manager >=0.3.0-rc.2`）。
 
 
 | 入口 | 作用 |
