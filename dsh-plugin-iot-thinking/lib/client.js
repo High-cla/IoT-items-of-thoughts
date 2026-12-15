@@ -1230,7 +1230,7 @@ window.__ModuleLoader__.load({
         key: "dsh-plugin-iot-thinking#iot-thinking",
       }, ({ view }) => view === "page" ? h(IotThinkingCard) : null)), "iot-thinking: official plugin config page");
 
-      // 顶栏下拉与设置卡是同一条链的两端：卡管默认，下拉管这一个会话。
+      // 顶栏下拉与官方配置页是同一条链的两端：配置页管默认，下拉管这一个会话。
       // 槽位不在时（非 web 组合）静默跳过。
       ctx.effect(() => {
         try {
